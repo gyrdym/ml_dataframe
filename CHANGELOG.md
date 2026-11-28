@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.6.1
+- Added benchmarks for DataFrame construction and operations, and Series construction and operations
+
 ## 1.6.0
 - `getHousingDataFrame` function added
 
