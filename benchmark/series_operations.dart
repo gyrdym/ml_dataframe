@@ -12,7 +12,7 @@
 
 import 'package:ml_dataframe/ml_dataframe.dart';
 
-import 'benchmark_support.dart';
+import 'utils.dart';
 
 const rowCount = 50000000;
 

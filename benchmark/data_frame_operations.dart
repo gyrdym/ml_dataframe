@@ -26,9 +26,9 @@ import 'dart:io';
 import 'package:ml_dataframe/ml_dataframe.dart';
 import 'package:ml_linalg/linalg.dart';
 
-import 'benchmark_support.dart';
+import 'utils.dart';
 
-void main() async {
+Future<void> main() async {
   final source = BenchmarkData.createDataFrame();
   final newSeries = Series(
     'new_column',

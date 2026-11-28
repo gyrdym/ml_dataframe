@@ -19,9 +19,9 @@ import 'dart:io';
 
 import 'package:ml_dataframe/ml_dataframe.dart';
 
-import 'benchmark_support.dart';
+import 'utils.dart';
 
-void main() async {
+Future<void> main() async {
   ActionBenchmark(
     'DataFrame(rows) ${benchmarkRowCount}x$benchmarkColumnCount',
     () => BenchmarkData.createDataFrame(),
