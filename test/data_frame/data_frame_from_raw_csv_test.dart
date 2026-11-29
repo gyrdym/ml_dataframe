@@ -87,5 +87,23 @@ void main() {
         [3, 4],
       ]);
     });
+
+    test(
+        'should use the supplied header and keep the first row as data when '
+        'header is disabled', () {
+      final dataframe = DataFrame.fromRawCsv(
+        'csv_name;csv_value\n1;2\n3;4',
+        fieldDelimiter: ';',
+        headerExists: false,
+        header: ['first', 'second'],
+      );
+
+      expect(dataframe.header, ['first', 'second']);
+      expect(dataframe.rows, [
+        ['csv_name', 'csv_value'],
+        [1, 2],
+        [3, 4],
+      ]);
+    });
   });
 }
