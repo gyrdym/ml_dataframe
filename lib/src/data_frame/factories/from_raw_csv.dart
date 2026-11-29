@@ -43,7 +43,6 @@ DataFrame fromRawCsv(
     textDelimiter: textDelimiter,
     textEndDelimiter: textEndDelimiter ?? textDelimiter,
     eol: eol,
-    allowInvalid: false,
   );
   final data = converter.convert(rawContent);
 
