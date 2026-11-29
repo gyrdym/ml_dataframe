@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.6.3
+- Update README.md
+
 ## 1.6.2
 - `DataFrame.fromRawCsv`: added support for a separate text end delimiter
 - `DataFrame.mapSeries`: the index takes precedence when both `index` and `name` are provided
