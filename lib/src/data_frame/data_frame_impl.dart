@@ -189,11 +189,11 @@ class DataFrameImpl with SerializableMixin implements DataFrame {
 
     final mappedSeries = enumerate(series).map((indexedSeries) {
       final sourceSeries = indexedSeries.value;
-      final isSelected = index != null
+      final shouldBeMapped = index != null
           ? indexedSeries.index == index
           : name == sourceSeries.name;
 
-      return isSelected
+      return shouldBeMapped
           ? Series(
               sourceSeries.name,
               sourceSeries.data.map((value) => mapper(value as T)),
