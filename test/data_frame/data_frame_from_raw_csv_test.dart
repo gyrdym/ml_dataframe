@@ -60,6 +60,31 @@ void main() {
       ]);
     });
 
+    test('should parse an empty field with asymmetric text delimiters', () {
+      final dataframe = DataFrame.fromRawCsv(
+        'name;value\n<>;3',
+        fieldDelimiter: ';',
+        textDelimiter: '<',
+        textEndDelimiter: '>',
+      );
+
+      expect(dataframe.rows, [
+        ['', 3],
+      ]);
+    });
+
+    test('should reject an unclosed asymmetric text delimiter', () {
+      expect(
+        () => DataFrame.fromRawCsv(
+          'name;value\n<one;two;3',
+          fieldDelimiter: ';',
+          textDelimiter: '<',
+          textEndDelimiter: '>',
+        ),
+        throwsFormatException,
+      );
+    });
+
     test('should use the supplied header for headerless CSV', () {
       final dataframe = DataFrame.fromRawCsv(
         '1;2\n3;4',
