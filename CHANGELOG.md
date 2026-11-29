@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.2
+- `DataFrame.fromRawCsv`: added support for a separate text end delimiter
+- `DataFrame.mapSeries`: the index takes precedence when both `index` and `name` are provided
+- Fixed numeric conversion dropping the first data row
+- Fixed shape reporting for dataframes with no columns
+- Fixed row conversion for an empty series collection and shuffling a dataframe with one row
+- Updated Dart analysis rules and CI to use Dart 3.12.2
+
 ## 1.6.1
 - Added benchmarks for DataFrame construction and operations, and Series construction and operations
 
