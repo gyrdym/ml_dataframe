@@ -17,7 +17,7 @@ DataFrame fromRawCsv(
   final converter = CsvToListConverter(
     fieldDelimiter: fieldDelimiter,
     textDelimiter: textDelimiter,
-    textEndDelimiter: textDelimiter,
+    textEndDelimiter: textEndDelimiter ?? textDelimiter,
     eol: eol,
   );
   final data = converter.convert(rawContent);

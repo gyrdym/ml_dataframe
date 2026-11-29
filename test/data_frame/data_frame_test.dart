@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:ml_dataframe/ml_dataframe.dart';
 import 'package:ml_dataframe/src/data_frame/data_frame_json_keys.dart';
 import 'package:ml_dataframe/src/data_frame/exceptions/wrong_series_shape_exception.dart';
+import 'package:ml_linalg/dtype.dart';
 import 'package:ml_linalg/matrix.dart';
 import 'package:test/test.dart';
 
@@ -71,6 +72,7 @@ void main() {
         expect(() => frame[{1}], throwsException);
         expect(() => frame[1.2], throwsException);
         expect(() => frame[[1, 2]], throwsException);
+        expect(() => frame['missing'], throwsException);
       });
 
       test(
@@ -766,6 +768,141 @@ void main() {
 
         expect(actual, throwsException);
       });
+    });
+
+    test('should return a zero shape for an empty dataframe', () {
+      final dataFrame = DataFrame([]);
+
+      expect(dataFrame.shape, [0, 0]);
+      expect(dataFrame.rows, isEmpty);
+    });
+
+    test('should preserve row count when the dataframe has no columns', () {
+      final dataFrame = DataFrame(
+        [<dynamic>[], <dynamic>[]],
+        headerExists: false,
+      );
+
+      expect(dataFrame.shape, [2, 0]);
+      expect(dataFrame.rows, [[], []]);
+    });
+
+    test('should return no rows for a dataframe created from no series', () {
+      final dataFrame = DataFrame.fromSeries(<Series>[]);
+
+      expect(dataFrame.shape, [0, 0]);
+      expect(dataFrame.rows, isEmpty);
+    });
+
+    test('should shuffle a dataframe with one row without hanging', () {
+      final dataFrame = DataFrame([
+        ['value'],
+        [42],
+      ]);
+
+      final shuffled = dataFrame.shuffle(seed: 1);
+
+      expect(shuffled.header, ['value']);
+      expect(shuffled.rows, [
+        <dynamic>[42]
+      ]);
+    });
+
+    test('should produce the same shuffle for the same seed', () {
+      final dataFrame = DataFrame([
+        ['value'],
+        [1],
+        [2],
+        [3],
+      ]);
+
+      expect(
+        dataFrame.shuffle(seed: 42).rows,
+        dataFrame.shuffle(seed: 42).rows,
+      );
+    });
+
+    test('should reject sampleFromRows indices outside the row range', () {
+      final dataFrame = DataFrame([
+        ['value'],
+        [42],
+      ]);
+
+      expect(() => dataFrame.sampleFromRows([-1]), throwsRangeError);
+      expect(() => dataFrame.sampleFromRows([1]), throwsRangeError);
+    });
+
+    test('should give index precedence over name in mapSeries', () {
+      final dataFrame = DataFrame([
+        ['first', 'second'],
+        [1, 10],
+        [2, 20],
+      ]);
+
+      final mapped = dataFrame.mapSeries<num, num>(
+        (value) => value * 2,
+        index: 0,
+        name: 'second',
+      );
+      final mappedWithMissingName = dataFrame.mapSeries<num, num>(
+        (value) => value * 2,
+        index: 0,
+        name: 'missing',
+      );
+
+      expect(mapped.rows, [
+        [2, 10],
+        [4, 20],
+      ]);
+      expect(mapped.rows, [
+        [2, 10],
+        [4, 20],
+      ]);
+      expect(mappedWithMissingName.rows, mapped.rows);
+    });
+
+    test('should cache matrices independently for each dtype', () {
+      final dataFrame = DataFrame([
+        ['value'],
+        [1],
+      ]);
+
+      final float32Matrix = dataFrame.toMatrix(DType.float32);
+      final float64Matrix = dataFrame.toMatrix(DType.float64);
+
+      expect(dataFrame.toMatrix(DType.float32), same(float32Matrix));
+      expect(dataFrame.toMatrix(DType.float64), same(float64Matrix));
+      expect(float32Matrix.dtype, DType.float32);
+      expect(float64Matrix.dtype, DType.float64);
+    });
+
+    test('should throw when converting non-numeric values to a matrix', () {
+      final dataFrame = DataFrame([
+        ['value'],
+        ['not a number'],
+      ]);
+
+      expect(() => dataFrame.toMatrix(), throwsException);
+    });
+
+    test('should not overwrite an existing JSON file by default', () async {
+      final directory = await Directory.systemTemp.createTemp(
+        'ml_dataframe_edge_case_',
+      );
+      final file = File('${directory.path}/data.json');
+
+      try {
+        await file.writeAsString('existing content');
+        final dataFrame = DataFrame([
+          ['value'],
+          [42],
+        ]);
+
+        await expectLater(dataFrame.saveAsJson(file.path), throwsException);
+        expect(await file.readAsString(), 'existing content');
+      } finally {
+        await directory.delete(recursive: true);
+      }
     });
   });
 }

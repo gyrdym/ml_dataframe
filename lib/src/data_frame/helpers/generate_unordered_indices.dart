@@ -3,8 +3,8 @@ import 'dart:math' as math;
 import 'package:quiver/iterables.dart';
 
 List<int> generateUnorderedIndices(int length, [int? seed]) {
-  if (length <= 0) {
-    return [];
+  if (length <= 1) {
+    return length == 0 ? [] : [0];
   }
 
   final generator = math.Random(seed);
