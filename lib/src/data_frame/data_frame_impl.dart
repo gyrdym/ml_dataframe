@@ -69,7 +69,7 @@ class DataFrameImpl with SerializableMixin implements DataFrame {
 
   @override
   List<int> get shape => [
-        series.first.data.length,
+        series.isEmpty ? rows.length : series.first.data.length,
         header.length,
       ];
 
@@ -181,21 +181,28 @@ class DataFrameImpl with SerializableMixin implements DataFrame {
       throw Exception('"name" or "index" must be specified');
     }
 
-    if (name != null) {
+    if (index != null) {
+      this[index];
+    } else if (name != null) {
       this[name];
     }
 
-    if (index != null) {
-      this[index];
-    }
+    final mappedSeries = enumerate(series).map((indexedSeries) {
+      final sourceSeries = indexedSeries.value;
+      final shouldBeMapped = index != null
+          ? indexedSeries.index == index
+          : name == sourceSeries.name;
 
-    var i = 0;
+      return shouldBeMapped
+          ? Series(
+              sourceSeries.name,
+              sourceSeries.data.map((value) => mapper(value as T)),
+              isDiscrete: sourceSeries.isDiscrete,
+            )
+          : sourceSeries;
+    });
 
-    return DataFrame.fromSeries(series.map((series) => i++ == index ||
-            name == series.name
-        ? Series(series.name, series.data.map((value) => mapper(value as T)),
-            isDiscrete: series.isDiscrete)
-        : series));
+    return DataFrame.fromSeries(mappedSeries);
   }
 
   DataFrame _sampleFromSeries(Iterable ids) =>

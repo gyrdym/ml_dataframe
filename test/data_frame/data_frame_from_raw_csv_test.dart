@@ -45,5 +45,65 @@ void main() {
       expect(dataframe.series.elementAt(3).data.toList().sublist(760),
           [26, 31, 0, 48, 27, 23, 0, 31]);
     });
+
+    test('should parse custom field and asymmetric text delimiters', () {
+      final dataframe = DataFrame.fromRawCsv(
+        'name;value\n<one;two>;3',
+        fieldDelimiter: ';',
+        textDelimiter: '<',
+        textEndDelimiter: '>',
+      );
+
+      expect(dataframe.header, ['name', 'value']);
+      expect(dataframe.rows, [
+        ['one;two', 3],
+      ]);
+    });
+
+    test('should parse an empty field with asymmetric text delimiters', () {
+      final dataframe = DataFrame.fromRawCsv(
+        'name;value\n<>;3',
+        fieldDelimiter: ';',
+        textDelimiter: '<',
+        textEndDelimiter: '>',
+      );
+
+      expect(dataframe.rows, [
+        ['', 3],
+      ]);
+    });
+
+    test('should use the supplied header for headerless CSV', () {
+      final dataframe = DataFrame.fromRawCsv(
+        '1;2\n3;4',
+        fieldDelimiter: ';',
+        headerExists: false,
+        header: ['first', 'second'],
+      );
+
+      expect(dataframe.header, ['first', 'second']);
+      expect(dataframe.rows, [
+        [1, 2],
+        [3, 4],
+      ]);
+    });
+
+    test(
+        'should use the supplied header and keep the first row as data when '
+        'header is disabled', () {
+      final dataframe = DataFrame.fromRawCsv(
+        'csv_name;csv_value\n1;2\n3;4',
+        fieldDelimiter: ';',
+        headerExists: false,
+        header: ['first', 'second'],
+      );
+
+      expect(dataframe.header, ['first', 'second']);
+      expect(dataframe.rows, [
+        ['csv_name', 'csv_value'],
+        [1, 2],
+        [3, 4],
+      ]);
+    });
   });
 }

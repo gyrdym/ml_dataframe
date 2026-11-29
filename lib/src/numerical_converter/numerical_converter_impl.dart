@@ -8,8 +8,11 @@ class NumericalConverterImpl implements NumericalConverter {
       Exception('Unsuccessful attempt to convert a value to number');
 
   @override
-  DataFrame convertDataFrame(DataFrame data) =>
-      DataFrame(convertRawData(data.rows), header: data.header);
+  DataFrame convertDataFrame(DataFrame data) => DataFrame(
+        convertRawData(data.rows),
+        header: data.header,
+        headerExists: false,
+      );
 
   @override
   Iterable<Iterable<double?>> convertRawData(Iterable<Iterable> data) =>

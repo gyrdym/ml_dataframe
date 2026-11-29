@@ -45,6 +45,12 @@ void main() {
       expect(series.toJson(), json);
     });
 
+    test('should format itself as a string', () {
+      final series = Series(seriesName, data);
+
+      expect(series.toString(), '$seriesName: [1, 2, 3, 4]');
+    });
+
     test('should restore from json', () {
       final series = Series.fromJson(json);
 
