@@ -1,9 +1,9 @@
 import 'package:quiver/iterables.dart';
 
 class DataSelector {
-  DataSelector(this._columnIndices);
+  DataSelector(Set<num> columnIndices) : _columnIndices = columnIndices;
 
-  final Iterable<num> _columnIndices;
+  final Set<num> _columnIndices;
 
   Iterable<Iterable<dynamic>> select(
           Iterable<Iterable<dynamic>> headlessData) =>

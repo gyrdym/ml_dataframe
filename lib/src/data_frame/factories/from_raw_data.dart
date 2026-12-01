@@ -13,42 +13,57 @@ DataFrame fromRawData(
   Iterable<int> columns = const [],
   Iterable<String> columnNames = const [],
 }) {
-  final columnsNum = columns.isNotEmpty
-      ? columns.length
-      : data.isEmpty
-          ? predefinedHeader.length
-          : data.first.length;
+  final selectedColumns = columns.toList(growable: false);
+  final customHeader = predefinedHeader.toList(growable: false);
+  final selectedColumnNames = selectedColumns.isEmpty && customHeader.isEmpty
+      ? columnNames.toSet()
+      : const <String>{};
+  final hasData = data.isNotEmpty;
+  final firstRow = hasData ? data.first : const <dynamic>[];
+  final hasSelectedColumns = selectedColumns.isNotEmpty;
+
+  final columnsNum = hasSelectedColumns
+      ? selectedColumns.length
+      : hasData
+          ? firstRow.length
+          : customHeader.length;
 
   final header = getHeader(
-      columnsNum,
-      autoHeaderPrefix,
-      headerExists
-          ? data.isEmpty
-              ? []
-              : data.first.map((dynamic el) => el.toString())
-          : [],
-      predefinedHeader);
+    columnsNum,
+    autoHeaderPrefix,
+    headerExists && hasData
+        ? firstRow.map((dynamic el) => el.toString())
+        : const <String>[],
+    customHeader,
+  ).toList(growable: false);
 
   final defaultIndices = count(0).take(columnsNum);
 
   final filteredIndices = enumerate(header)
-      .where((indexedName) => columnNames.contains(indexedName.value))
+      .where((indexedName) => selectedColumnNames.contains(indexedName.value))
       .map((indexedName) => indexedName.index);
 
-  final columnIndices = columns.isNotEmpty
-      ? columns
-      : predefinedHeader.isNotEmpty || columnNames.isEmpty
-          ? defaultIndices
-          : filteredIndices;
+  final Iterable<num> requestedColumns;
+  if (hasSelectedColumns) {
+    requestedColumns = selectedColumns;
+  } else if (customHeader.isNotEmpty || selectedColumnNames.isEmpty) {
+    requestedColumns = defaultIndices;
+  } else {
+    requestedColumns = filteredIndices;
+  }
+
+  final columnIndices = requestedColumns.toList(growable: false);
+  final columnIndexSet = columnIndices.toSet();
 
   final originalHeadlessData = headerExists ? data.skip(1) : data;
 
-  final selectedData = DataSelector(columnIndices).select(originalHeadlessData);
+  final selectedData =
+      DataSelector(columnIndexSet).select(originalHeadlessData);
 
-  final selectedHeader = (predefinedHeader.isNotEmpty
+  final selectedHeader = (customHeader.isNotEmpty
           ? enumerate(header)
-          : enumerate(header).where((indexedName) => columnIndices.isNotEmpty
-              ? columnIndices.contains(indexedName.index)
+          : enumerate(header).where((indexedName) => columnIndexSet.isNotEmpty
+              ? columnIndexSet.contains(indexedName.index)
               : true))
       .map((indexedName) => indexedName.value);
 
