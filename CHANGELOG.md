@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.6.4
+- Improved `DataFrame` construction performance by using set-based column selection
+
 ## 1.6.3
 - Update README.md
 
