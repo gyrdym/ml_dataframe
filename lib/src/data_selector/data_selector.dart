@@ -1,7 +1,7 @@
 import 'package:quiver/iterables.dart';
 
 class DataSelector {
-  DataSelector(Set<num> columnIndices) : _columnIndices = columnIndices;
+  DataSelector(this._columnIndices);
 
   final Set<num> _columnIndices;
 
