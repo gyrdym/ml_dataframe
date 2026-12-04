@@ -37,6 +37,20 @@ DataFrame fromRawData(
     customHeader,
   ).toList(growable: false);
 
+  if (!hasSelectedColumns &&
+      customHeader.isEmpty &&
+      selectedColumnNames.isNotEmpty) {
+    final missingNames = selectedColumnNames.difference(header.toSet());
+
+    if (missingNames.isNotEmpty) {
+      throw ArgumentError.value(
+        missingNames,
+        'columnNames',
+        'Columns do not exist',
+      );
+    }
+  }
+
   final defaultIndices = count(0).take(columnsNum);
 
   final filteredIndices = enumerate(header)

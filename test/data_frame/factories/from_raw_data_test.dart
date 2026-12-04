@@ -49,5 +49,22 @@ void main() {
         [10, 30],
       ]);
     });
+
+    test('should throw when any selected column name does not exist', () {
+      final data = [
+        ['first', 'second'],
+        [10, 20],
+      ];
+
+      for (final columnNames in [
+        ['missing'],
+        ['first', 'missing'],
+      ]) {
+        expect(
+          () => fromRawData(data, columnNames: columnNames),
+          throwsArgumentError,
+        );
+      }
+    });
   });
 }
