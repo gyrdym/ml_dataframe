@@ -21,12 +21,13 @@ DataFrame fromRawData(
           : const <String>{};
   final hasData = data.isNotEmpty;
   final firstRow = hasData ? data.first : const <dynamic>[];
+  final firstRowColumnCount = hasData ? firstRow.length : 0;
   final hasSelectedColumnIndices = selectedColumnIndices.isNotEmpty;
 
   final columnsNum = hasSelectedColumnIndices
       ? selectedColumnIndices.length
       : hasData
-          ? firstRow.length
+          ? firstRowColumnCount
           : customHeader.length;
 
   final header = getHeader(
@@ -74,7 +75,7 @@ DataFrame fromRawData(
 
   final selectedData = DataSelector(columnIndexSet).select(
     originalHeadlessData,
-    expectedColumnCount: hasData ? firstRow.length : null,
+    expectedColumnCount: hasData ? firstRowColumnCount : null,
   );
 
   final selectedHeader = (customHeader.isNotEmpty
