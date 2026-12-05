@@ -13,17 +13,18 @@ DataFrame fromRawData(
   Iterable<int> columns = const [],
   Iterable<String> columnNames = const [],
 }) {
-  final selectedColumns = columns.toList(growable: false);
+  final selectedColumnIndices = columns.toList(growable: false);
   final customHeader = predefinedHeader.toList(growable: false);
-  final selectedColumnNames = selectedColumns.isEmpty && customHeader.isEmpty
-      ? columnNames.toSet()
-      : const <String>{};
+  final selectedColumnNames =
+      selectedColumnIndices.isEmpty && customHeader.isEmpty
+          ? columnNames.toSet()
+          : const <String>{};
   final hasData = data.isNotEmpty;
   final firstRow = hasData ? data.first : const <dynamic>[];
-  final hasSelectedColumns = selectedColumns.isNotEmpty;
+  final hasSelectedColumnIndices = selectedColumnIndices.isNotEmpty;
 
-  final columnsNum = hasSelectedColumns
-      ? selectedColumns.length
+  final columnsNum = hasSelectedColumnIndices
+      ? selectedColumnIndices.length
       : hasData
           ? firstRow.length
           : customHeader.length;
@@ -37,7 +38,7 @@ DataFrame fromRawData(
     customHeader,
   ).toList(growable: false);
 
-  if (!hasSelectedColumns &&
+  if (!hasSelectedColumnIndices &&
       customHeader.isEmpty &&
       selectedColumnNames.isNotEmpty) {
     final missingNames = selectedColumnNames.difference(header.toSet());
@@ -51,22 +52,22 @@ DataFrame fromRawData(
     }
   }
 
-  final defaultIndices = count(0).take(columnsNum);
+  final defaultColumnIndices = count(0).take(columnsNum);
 
-  final filteredIndices = enumerate(header)
+  final filteredColumnIndices = enumerate(header)
       .where((indexedName) => selectedColumnNames.contains(indexedName.value))
       .map((indexedName) => indexedName.index);
 
-  final Iterable<num> requestedColumns;
-  if (hasSelectedColumns) {
-    requestedColumns = selectedColumns;
+  final Iterable<num> requestedColumnIndices;
+  if (hasSelectedColumnIndices) {
+    requestedColumnIndices = selectedColumnIndices;
   } else if (customHeader.isNotEmpty || selectedColumnNames.isEmpty) {
-    requestedColumns = defaultIndices;
+    requestedColumnIndices = defaultColumnIndices;
   } else {
-    requestedColumns = filteredIndices;
+    requestedColumnIndices = filteredColumnIndices;
   }
 
-  final columnIndices = requestedColumns.toList(growable: false);
+  final columnIndices = requestedColumnIndices.toList(growable: false);
   final columnIndexSet = columnIndices.toSet();
 
   final originalHeadlessData = headerExists ? data.skip(1) : data;
