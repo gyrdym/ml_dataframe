@@ -66,5 +66,31 @@ void main() {
         );
       }
     });
+
+    test('should reject a short row before selecting columns', () {
+      expect(
+        () => fromRawData(
+          [
+            ['first', 'second', 'third'],
+            [10, 20],
+          ],
+          columns: [0, 2],
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('should reject a long row before selecting columns', () {
+      expect(
+        () => fromRawData(
+          [
+            ['first', 'second', 'third'],
+            [10, 20, 30, 40],
+          ],
+          columns: [0, 2],
+        ),
+        throwsArgumentError,
+      );
+    });
   });
 }

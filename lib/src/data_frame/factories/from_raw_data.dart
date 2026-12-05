@@ -71,8 +71,10 @@ DataFrame fromRawData(
 
   final originalHeadlessData = headerExists ? data.skip(1) : data;
 
-  final selectedData =
-      DataSelector(columnIndexSet).select(originalHeadlessData);
+  final selectedData = DataSelector(columnIndexSet).select(
+    originalHeadlessData,
+    expectedColumnCount: hasData ? firstRow.length : null,
+  );
 
   final selectedHeader = (customHeader.isNotEmpty
           ? enumerate(header)
