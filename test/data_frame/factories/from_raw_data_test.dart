@@ -49,5 +49,48 @@ void main() {
         [10, 30],
       ]);
     });
+
+    test('should throw when any selected column name does not exist', () {
+      final data = [
+        ['first', 'second'],
+        [10, 20],
+      ];
+
+      for (final columnNames in [
+        ['missing'],
+        ['first', 'missing'],
+      ]) {
+        expect(
+          () => fromRawData(data, columnNames: columnNames),
+          throwsArgumentError,
+        );
+      }
+    });
+
+    test('should reject a short row before selecting columns', () {
+      expect(
+        () => fromRawData(
+          [
+            ['first', 'second', 'third'],
+            [10, 20],
+          ],
+          columns: [0, 2],
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('should reject a long row before selecting columns', () {
+      expect(
+        () => fromRawData(
+          [
+            ['first', 'second', 'third'],
+            [10, 20, 30, 40],
+          ],
+          columns: [0, 2],
+        ),
+        throwsArgumentError,
+      );
+    });
   });
 }

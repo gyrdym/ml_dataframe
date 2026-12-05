@@ -1,19 +1,19 @@
 // Results for 50000x40 from `dart benchmark/data_frame_construction.dart` (seconds).
 // Dart 3.12.2, macOS x64.
-// DataFrame(rows): 0.347
-// DataFrame(rows with header): 0.375
-// DataFrame(rows; select 4 columns): 0.070
-// DataFrame(rows; select columns by name): 0.351
+// DataFrame(rows): 0.368
+// DataFrame(rows with header): 0.362
+// DataFrame(rows; select 4 columns): 0.072
+// DataFrame(rows; select columns by name): 0.329
 // DataFrame.fromSeries(lazy wrapper): 0.000
-// DataFrame.fromSeries + traverse rows: 0.037
+// DataFrame.fromSeries + traverse rows: 0.047
 // DataFrame.fromMatrix(lazy wrapper): 0.000
-// DataFrame.fromMatrix + traverse rows: 0.011
-// DataFrame.fromMatrix(select 4 columns): 0.004
-// DataFrame.fromRawCsv: 0.939
-// DataFrame.fromRawCsv(select 4 columns): 0.640
+// DataFrame.fromMatrix + traverse rows: 0.012
+// DataFrame.fromMatrix(select 4 columns): 0.005
+// DataFrame.fromRawCsv: 1.002
+// DataFrame.fromRawCsv(select 4 columns): 0.662
 // DataFrame.fromJson(map): 0.162
-// fromCsv(file): 0.975
-// fromJson(file): 0.293
+// fromCsv(file): 1.031
+// fromJson(file): 0.303
 
 import 'dart:io';
 

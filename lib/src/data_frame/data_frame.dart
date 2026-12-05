@@ -73,8 +73,12 @@ abstract class DataFrame implements Serializable {
   ///
   /// [columnNames] A collection of column titles that specifies which columns
   /// should be extracted from the [data] and placed in the resulting
-  /// [DataFrame]. It's also can be used with auto-generated column names.
-  /// The argument will be omitted if [columns] is provided
+  /// [DataFrame]. It can also use auto-generated column names. If any requested
+  /// name does not exist, an [ArgumentError] is thrown. This argument is
+  /// ignored when [columns] or [header] is provided.
+  ///
+  /// Every data row must have the same number of values as the first row.
+  /// Otherwise, an [ArgumentError] is thrown.
   factory DataFrame(
     Iterable<Iterable<dynamic>> data, {
     bool headerExists = true,

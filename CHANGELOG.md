@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.6.5
+- `fromRawData`: reject rows with inconsistent widths and unknown column names
+
 ## 1.6.4
 - Improved `DataFrame` construction performance by using set-based column selection
 

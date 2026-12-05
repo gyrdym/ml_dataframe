@@ -13,19 +13,21 @@ DataFrame fromRawData(
   Iterable<int> columns = const [],
   Iterable<String> columnNames = const [],
 }) {
-  final selectedColumns = columns.toList(growable: false);
+  final selectedColumnIndices = columns.toList(growable: false);
   final customHeader = predefinedHeader.toList(growable: false);
-  final selectedColumnNames = selectedColumns.isEmpty && customHeader.isEmpty
-      ? columnNames.toSet()
-      : const <String>{};
+  final selectedColumnNames =
+      selectedColumnIndices.isEmpty && customHeader.isEmpty
+          ? columnNames.toSet()
+          : const <String>{};
   final hasData = data.isNotEmpty;
   final firstRow = hasData ? data.first : const <dynamic>[];
-  final hasSelectedColumns = selectedColumns.isNotEmpty;
+  final firstRowColumnCount = hasData ? firstRow.length : 0;
+  final hasSelectedColumnIndices = selectedColumnIndices.isNotEmpty;
 
-  final columnsNum = hasSelectedColumns
-      ? selectedColumns.length
+  final columnsNum = hasSelectedColumnIndices
+      ? selectedColumnIndices.length
       : hasData
-          ? firstRow.length
+          ? firstRowColumnCount
           : customHeader.length;
 
   final header = getHeader(
@@ -37,28 +39,44 @@ DataFrame fromRawData(
     customHeader,
   ).toList(growable: false);
 
-  final defaultIndices = count(0).take(columnsNum);
+  if (!hasSelectedColumnIndices &&
+      customHeader.isEmpty &&
+      selectedColumnNames.isNotEmpty) {
+    final missingNames = selectedColumnNames.difference(header.toSet());
 
-  final filteredIndices = enumerate(header)
+    if (missingNames.isNotEmpty) {
+      throw ArgumentError.value(
+        missingNames,
+        'columnNames',
+        'Columns do not exist',
+      );
+    }
+  }
+
+  final defaultColumnIndices = count(0).take(columnsNum);
+
+  final filteredColumnIndices = enumerate(header)
       .where((indexedName) => selectedColumnNames.contains(indexedName.value))
       .map((indexedName) => indexedName.index);
 
-  final Iterable<num> requestedColumns;
-  if (hasSelectedColumns) {
-    requestedColumns = selectedColumns;
+  final Iterable<num> requestedColumnIndices;
+  if (hasSelectedColumnIndices) {
+    requestedColumnIndices = selectedColumnIndices;
   } else if (customHeader.isNotEmpty || selectedColumnNames.isEmpty) {
-    requestedColumns = defaultIndices;
+    requestedColumnIndices = defaultColumnIndices;
   } else {
-    requestedColumns = filteredIndices;
+    requestedColumnIndices = filteredColumnIndices;
   }
 
-  final columnIndices = requestedColumns.toList(growable: false);
+  final columnIndices = requestedColumnIndices.toList(growable: false);
   final columnIndexSet = columnIndices.toSet();
 
   final originalHeadlessData = headerExists ? data.skip(1) : data;
 
-  final selectedData =
-      DataSelector(columnIndexSet).select(originalHeadlessData);
+  final selectedData = DataSelector(columnIndexSet).select(
+    originalHeadlessData,
+    expectedColumnCount: hasData ? firstRowColumnCount : null,
+  );
 
   final selectedHeader = (customHeader.isNotEmpty
           ? enumerate(header)
